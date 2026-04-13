@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Health System Investment Simulation</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f9f9f9;
+    }
+
+    .container {
+      padding: 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      margin-bottom: 30px;
+      background-color: #003366;
+      color: #fff;
+      padding: 20px;
+      border-radius: 4px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: bold;
+      margin: 0 0 10px 0;
+    }
+
+    .header p {
+      font-size: 14px;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* Dashboard */
+    .dashboard-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .strategy-card {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      border-left: 5px solid;
+    }
+
+    .strategy-title {
+      font-size: 16px;
+      font-weight: bold;
+      margin: 0 0 15px 0;
+      padding-left: 10px;
+      color: #003366;
+    }
+
+    .metric {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .metric-label {
+      font-weight: 600;
+      color: #666;
+    }
+
+    .metric-value {
+      font-weight: bold;
+      color: #003366;
+    }
+
+    .capacity-warning {
+      color: #7a5600;
+      font-weight: 600;
+      background-color: #fff3cd;
+      border: 1px solid #ff9800;
+      border-radius: 4px;
+      padding: 6px 10px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .leakage-warning {
+      color: #d9534f;
+    }
+
+    /* Verdict Box */
+    .verdict-box {
+      background-color: #e8f4f8;
+      padding: 15px;
+      border-radius: 4px;
+      margin-bottom: 30px;
+      font-size: 14px;
+      border-left: 4px solid #003366;
+      line-height: 1.6;
+    }
+
+    /* Controls Container */
+    .controls-container {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 4px;
+      margin-bottom: 30px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Section */
+    .section {
+      margin-bottom: 20px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      padding: 10px 0;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+      color: #333;
+    }
+
+    .toggle-icon {
+      font-size: 20px;
+      color: #666;
+    }
+
+    .section-content {
+      padding-top: 10px;
+      display: none;
+    }
+
+    .section-content.open {
+      display: block;
+    }
+
+    /* Slider */
+    .slider-container {
+      margin-bottom: 15px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #333;
+    }
+
+    .slider-value {
+      font-weight: bold;
+      margin-left: 10px;
+    }
+
+    .slider-input {
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: #999;
+      margin: 5px 0 8px 0;
+      font-style: italic;
+    }
+
+    /* Two Column */
+    .two-column-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .strategy-column {
+      padding: 15px;
+      background-color: #f5f5f5;
+      border-radius: 4px;
+    }
+
+    .strategy-column-header {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      padding-left: 10px;
+      border-left-width: 4px;
+      border-left-style: solid;
+      color: #003366;
+    }
+
+    .sub-strategy-section {
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+    }
+
+    .sub-strategy-header {
+      font-size: 12px;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .sub-strategy-divider {
+      height: 1px;
+      background-color: #ddd;
+      margin: 15px 0;
+    }
+
+    .allocation-summary {
+      padding: 10px;
+      background-color: #f5f5f5;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #666;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    /* Charts */
+    .charts-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 20px;
+    }
+
+    .chart-box {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .chart-title {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    .chart-canvas {
+      max-height: 400px;
+    }
+
+    /* Revenue Tables */
+    .revenue-tables {
+      margin-top: 30px;
+    }
+
+    .revenue-table-container {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .revenue-table-title {
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 12px;
+      padding-left: 10px;
+      border-left: 4px solid;
+    }
+
+    .revenue-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .revenue-table th {
+      background-color: #f5f5f5;
+      padding: 8px 12px;
+      text-align: right;
+      font-weight: 600;
+      color: #333;
+      border-bottom: 2px solid #ddd;
+    }
+
+    .revenue-table th:first-child {
+      text-align: left;
+    }
+
+    .revenue-table td {
+      padding: 6px 12px;
+      text-align: right;
+      border-bottom: 1px solid #eee;
+      color: #444;
+    }
+
+    .revenue-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .revenue-table tr:last-child td {
+      border-bottom: 2px solid #ddd;
+      font-weight: 600;
+    }
+
+    /* Capacity Section */
+    .capacity-section {
+      background-color: #fff8e1;
+      border: 2px solid #ff9800;
+      border-radius: 6px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .capacity-section .section-title {
+      color: #7a5600;
+    }
+
+    .capacity-mode-toggle {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .capacity-mode-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      transition: all 0.15s;
+      color: #666;
+    }
+
+    .capacity-mode-btn:hover {
+      border-color: #ff9800;
+    }
+
+    .capacity-mode-btn.active {
+      border-color: #ff9800;
+      background-color: #fff3cd;
+      color: #7a5600;
+    }
+
+    .capacity-mode-desc {
+      font-size: 12px;
+      color: #999;
+      font-style: italic;
+      margin-bottom: 15px;
+    }
+
+    /* Error */
+    .error-message {
+      color: red;
+      padding: 20px;
+      font-family: monospace;
+      background: #ffe0e0;
+      border: 1px solid red;
+      margin: 20px;
+      white-space: pre-wrap;
+      border-radius: 4px;
+    }
+
+    @media (max-width: 1024px) {
+      .two-column-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    // ============================================================================
+    // GLOBAL ERROR HANDLER
+    // ============================================================================
+    window.onerror = function (msg, url, line, col, error) {
+      const errorHtml = `<div class="error-message">ERROR: ${msg}\nLine: ${line}, Column: ${col}\n${error && error.stack ? error.stack : ''}</div>`;
+      document.getElementById('root').innerHTML = errorHtml;
+      return true;
+    };
+
+    // ============================================================================
+    // IRR SOLVER (Newton-Raphson)
+    // ============================================================================
+    function solveIRR(cashFlows, guess = 0.1, tolerance = 0.0001, maxIter = 1000) {
+      let rate = guess;
+      for (let i = 0; i < maxIter; i++) {
+        let npv = 0,
+          dnpv = 0;
+        for (let t = 0; t < cashFlows.length; t++) {
+          const factor = Math.pow(1 + rate, t);
+          npv += cashFlows[t] / factor;
+          dnpv -= (t * cashFlows[t]) / (factor * (1 + rate));
+        }
+        if (Math.abs(dnpv) < 1e-10) return null;
+        const newRate = rate - npv / dnpv;
+        if (Math.abs(newRate - rate) < tolerance) return newRate;
+        rate = newRate;
+      }
+      return null;
+    }
+
+    // ============================================================================
+    // CALCULATE NPV
+    // ============================================================================
+    function calculateNPV(cashFlows, rate) {
+      let npv = 0;
+      for (let t = 0; t < cashFlows.length; t++) {
+        npv += cashFlows[t] / Math.pow(1 + rate, t);
+      }
+      return npv;
+    }
+
+    // ============================================================================
+    // APPLICATION STATE
+    // ============================================================================
+    let state = {
+      // Patient Pool & Conversion
+      doctors: 400,
+      panelSize: 1000,
+      conversionRate: 0.02,
+      timeToConversion: 2,
+      outsideReferrals: 3000,
+
+      // Referral Leakage
+      pcLeakageRate: 0.3,
+      externalLeakageRate: 0.2,
+
+      // Revenue & Margins
+      revenuePerHVCase: 25000,
+      revenuePerPcPatient: 500,
+      hvMarginPct: 0.4,
+      pcMarginPct: 0.05,
+
+      // Capacity & Attrition
+      hvCapacity: 10000,
+      annualAttrition: 0.03,
+
+      // High-Value Cases
+      hvInvestment: 3000000,
+      pcLeakageReduction: 0.10,
+      extLeakageReduction: 0.08,
+      hvOpCost: 1500000,
+      hvRampUp: 2,
+
+      // Bigger Panels
+      targetPanelSize: 2000,
+      bpInvestment: 25000000,
+      bpOpCost: 8000000,
+      bpRampUp: 2,
+      pcMaxAnnualGrowth: 0.20,
+      pcMarketCap: 800000,
+
+      // More Doctors
+      newDoctors: 100,
+      mdInvestment: 50000000,
+      mdOpCost: 15000000,
+      mdRampUp: 1.5,
+
+      // Blended
+      blendedTotalInvestment: 30000000,
+      blendedHvPct: 0.5,
+
+      // HV Capacity Mode: 'none' | 'constrained' | 'expansion'
+      hvCapacityMode: 'none',
+      hvCapExInvestment: 150000000,
+      hvCapExOpCost: 20000000,
+      hvCapExLeadTime: 5,
+      hvCapExNewCapacity: 3000,
+
+      // Specialist Completion
+      specialistCompletionRate: 0.9,
+
+      // General
+      timeHorizon: 7,
+      discountRate: 0.08,
+
+      // UI State
+      expandedSections: {
+        poolConversion: true,
+        leakage: true,
+        revenue: true,
+        hvCases: true,
+        primaryCarePool: true,
+        blended: true,
+        hvCapacity: true,
+        general: true,
+      },
+
+      // Chart instances
+      cumulativeCashFlowChart: null,
+      hvCasesChart: null,
+      poolSizeChart: null,
+      intRefChart: null,
+
+      // Calculations cache
+      calculations: null,
+    };
+
+    // ============================================================================
+    // PERFORM CALCULATIONS
+    // ============================================================================
+    function recalculate() {
+      const {
+        doctors,
+        panelSize,
+        conversionRate,
+        timeToConversion,
+        outsideReferrals,
+        pcLeakageRate,
+        externalLeakageRate,
+        revenuePerHVCase,
+        revenuePerPcPatient,
+        hvMarginPct,
+        pcMarginPct,
+        hvCapacity,
+        annualAttrition,
+        hvInvestment,
+        pcLeakageReduction,
+        extLeakageReduction,
+        hvOpCost,
+        hvRampUp,
+        targetPanelSize,
+        bpInvestment,
+        bpOpCost,
+        bpRampUp,
+        pcMaxAnnualGrowth,
+        pcMarketCap,
+        newDoctors,
+        mdInvestment,
+        mdOpCost,
+        mdRampUp,
+        blendedTotalInvestment,
+        blendedHvPct,
+        hvCapExInvestment,
+        hvCapExOpCost,
+        hvCapExLeadTime,
+        hvCapExNewCapacity,
+        specialistCompletionRate,
+        timeHorizon,
+        discountRate,
+      } = state;
+
+      const calculations = {};
+
+      // === BASELINE ===
+      calculations.baseline = {};
+      const baseline = calculations.baseline;
+      baseline.totalPool = doctors * panelSize;
+      baseline.potentialHVCasesFromPool = baseline.totalPool * conversionRate;
+      baseline.actualHVCasesFromPool =
+        baseline.potentialHVCasesFromPool * (1 - pcLeakageRate) * specialistCompletionRate;
+      baseline.actualHVCasesFromExternal =
+        outsideReferrals * (1 - externalLeakageRate) * specialistCompletionRate;
+      baseline.totalHVCasesUncapped = baseline.actualHVCasesFromPool + baseline.actualHVCasesFromExternal;
+      baseline.totalHVCases = state.hvCapacityMode === 'none'
+        ? baseline.totalHVCasesUncapped
+        : Math.min(baseline.totalHVCasesUncapped, hvCapacity);
+      const baselineHVMargin = baseline.totalHVCases * revenuePerHVCase * hvMarginPct;
+      const baselinePC = baseline.totalPool * revenuePerPcPatient * pcMarginPct;
+      baseline.margin = baselineHVMargin + baselinePC;
+      baseline.cashFlows = [0];
+      for (let year = 1; year <= timeHorizon; year++) {
+        baseline.cashFlows.push(baseline.margin);
+      }
+
+      // === HIGH-VALUE CASES STRATEGY ===
+      calculations.hvCases = {};
+      const hvCases = calculations.hvCases;
+      // Full-scale reduced leakage rates (at end of ramp)
+      hvCases.pcLeakageReducedFull = pcLeakageRate * (1 - pcLeakageReduction);
+      hvCases.extLeakageReducedFull = externalLeakageRate * (1 - extLeakageReduction);
+
+      hvCases.cashFlows = [-hvInvestment];
+      hvCases.hvCasesByYear = [baseline.totalHVCases];
+      hvCases.hvRevByYear = [baseline.totalHVCases * revenuePerHVCase];
+      hvCases.pcVolByYear = [baseline.totalPool];
+      hvCases.pcRevByYear = [baseline.totalPool * revenuePerPcPatient];
+      hvCases.intRefByYear = [baseline.actualHVCasesFromPool];
+      hvCases.extRefByYear = [baseline.actualHVCasesFromExternal];
+      hvCases.isCapacityConstrained = false;
+      let totalHVCasesHVC = 0;
+
+      for (let year = 1; year <= timeHorizon; year++) {
+        const effectiveHvCapacity = state.hvCapacityMode === 'expansion' && year >= hvCapExLeadTime
+          ? hvCapacity + hvCapExNewCapacity
+          : (state.hvCapacityMode === 'none' ? Infinity : hvCapacity);
+
+        // Ramp fraction: leakage reduction builds over hvRampUp years
+        const rampFraction = Math.min(year / hvRampUp, 1);
+        const pcLeakageThisYear = pcLeakageRate * (1 - pcLeakageReduction * rampFraction);
+        const extLeakageThisYear = externalLeakageRate * (1 - extLeakageReduction * rampFraction);
+
+        let hvCasesFromPool = baseline.potentialHVCasesFromPool * (1 - pcLeakageThisYear) * specialistCompletionRate;
+        let hvCasesFromExternal = outsideReferrals * (1 - extLeakageThisYear) * specialistCompletionRate;
+        let hvCasesThisYear = hvCasesFromPool + hvCasesFromExternal;
+
+        if (hvCasesThisYear > effectiveHvCapacity) {
+          const ratio = effectiveHvCapacity / hvCasesThisYear;
+          hvCasesFromPool *= ratio;
+          hvCasesFromExternal *= ratio;
+          hvCasesThisYear = effectiveHvCapacity;
+          hvCases.isCapacityConstrained = true;
+        }
+
+        hvCases.hvCasesByYear.push(hvCasesThisYear);
+        hvCases.hvRevByYear.push(hvCasesThisYear * revenuePerHVCase);
+        hvCases.pcVolByYear.push(baseline.totalPool);
+        hvCases.pcRevByYear.push(baseline.totalPool * revenuePerPcPatient);
+        hvCases.intRefByYear.push(hvCasesFromPool);
+        hvCases.extRefByYear.push(hvCasesFromExternal);
+        totalHVCasesHVC += hvCasesThisYear;
+
+        const hvMargin = hvCasesThisYear * revenuePerHVCase * hvMarginPct;
+        const pcMargin = baseline.totalPool * revenuePerPcPatient * pcMarginPct;
+        const totalMargin = hvMargin + pcMargin;
+
+        const capExCost = state.hvCapacityMode === 'expansion'
+          ? (year >= hvCapExLeadTime ? hvCapExOpCost : hvCapExOpCost * 0.3)
+          : 0;
+
+        const incrementalCashFlow = totalMargin - baseline.margin - hvOpCost - capExCost;
+        hvCases.cashFlows.push(incrementalCashFlow);
+      }
+
+      if (state.hvCapacityMode === 'expansion') {
+        hvCases.cashFlows[0] -= hvCapExInvestment;
+      }
+
+      hvCases.irr = solveIRR(hvCases.cashFlows);
+      hvCases.npv = calculateNPV(hvCases.cashFlows, discountRate);
+
+      hvCases.cumulativeCashFlows = [hvCases.cashFlows[0]];
+      for (let year = 1; year < hvCases.cashFlows.length; year++) {
+        hvCases.cumulativeCashFlows.push(
+          hvCases.cumulativeCashFlows[year - 1] + hvCases.cashFlows[year]
+        );
+      }
+
+      hvCases.breakEvenYear = null;
+      for (let i = 0; i < hvCases.cumulativeCashFlows.length; i++) {
+        if (hvCases.cumulativeCashFlows[i] >= 0) {
+          hvCases.breakEvenYear = i;
+          break;
+        }
+      }
+
+      hvCases.hvCasesCaptured = Math.round(totalHVCasesHVC);
+      const finalYearHVCases = hvCases.hvCasesByYear[timeHorizon] || 0;
+      const potentialHVCasesHVC = baseline.potentialHVCasesFromPool + outsideReferrals;
+      hvCases.hvCasesLostToLeakagePerYear = Math.round(potentialHVCasesHVC - finalYearHVCases);
+      hvCases.annualMarginAtScale = finalYearHVCases * revenuePerHVCase * hvMarginPct + baseline.totalPool * revenuePerPcPatient * pcMarginPct;
+      // Store full-scale leakage rates for blended strategy reference
+      hvCases.pcLeakageReduced = hvCases.pcLeakageReducedFull;
+      hvCases.extLeakageReduced = hvCases.extLeakageReducedFull;
+
+      // === BIGGER PANELS STRATEGY ===
+      calculations.biggerPanels = {};
+      const biggerPanels = calculations.biggerPanels;
+      biggerPanels.poolByYear = [baseline.totalPool];
+      biggerPanels.isCapacityConstrained = false;
+
+      // Realistic growth model using max annual growth rate
+      const targetPoolBP = doctors * targetPanelSize;
+      for (let year = 1; year <= timeHorizon; year++) {
+        const prevPool = biggerPanels.poolByYear[year - 1];
+        const maxGrowth = prevPool * pcMaxAnnualGrowth;
+        const desiredPool = prevPool + maxGrowth;
+        const poolBeforeAttrition = Math.min(desiredPool, targetPoolBP);
+        biggerPanels.poolByYear.push(Math.min(poolBeforeAttrition, pcMarketCap));
+      }
+
+      biggerPanels.cashFlows = [-bpInvestment];
+      biggerPanels.hvCasesByYear = [baseline.totalHVCases];
+      biggerPanels.hvRevByYear = [baseline.totalHVCases * revenuePerHVCase];
+      biggerPanels.pcVolByYear = [baseline.totalPool];
+      biggerPanels.pcRevByYear = [baseline.totalPool * revenuePerPcPatient];
+      biggerPanels.intRefByYear = [baseline.actualHVCasesFromPool];
+      biggerPanels.extRefByYear = [baseline.actualHVCasesFromExternal];
+      let totalHVCasesBiggerPanels = 0;
+
+      for (let year = 1; year <= timeHorizon; year++) {
+        const poolYearForHVCases = Math.max(0, year - timeToConversion);
+        const effectivePool = biggerPanels.poolByYear[poolYearForHVCases];
+
+        const effectiveHvCapacity = state.hvCapacityMode === 'expansion' && year >= hvCapExLeadTime
+          ? hvCapacity + hvCapExNewCapacity
+          : (state.hvCapacityMode === 'none' ? Infinity : hvCapacity);
+
+        let hvCasesFromPool =
+          effectivePool * conversionRate * (1 - pcLeakageRate) * specialistCompletionRate;
+        let hvCasesFromExternal =
+          outsideReferrals * (1 - externalLeakageRate) * specialistCompletionRate;
+        let hvCasesThisYear = hvCasesFromPool + hvCasesFromExternal;
+
+        if (hvCasesThisYear > effectiveHvCapacity) {
+          const ratio = effectiveHvCapacity / hvCasesThisYear;
+          hvCasesFromPool *= ratio;
+          hvCasesFromExternal *= ratio;
+          hvCasesThisYear = effectiveHvCapacity;
+          biggerPanels.isCapacityConstrained = true;
+        }
+
+        biggerPanels.hvCasesByYear.push(hvCasesThisYear);
+        biggerPanels.hvRevByYear.push(hvCasesThisYear * revenuePerHVCase);
+        biggerPanels.pcVolByYear.push(biggerPanels.poolByYear[year]);
+        biggerPanels.pcRevByYear.push(biggerPanels.poolByYear[year] * revenuePerPcPatient);
+        biggerPanels.intRefByYear.push(hvCasesFromPool);
+        biggerPanels.extRefByYear.push(hvCasesFromExternal);
+        totalHVCasesBiggerPanels += hvCasesThisYear;
+
+        const hvMargin = hvCasesThisYear * revenuePerHVCase * hvMarginPct;
+        const pcMargin = biggerPanels.poolByYear[year] * revenuePerPcPatient * pcMarginPct;
+        const totalMargin = hvMargin + pcMargin;
+
+        const capExCost = state.hvCapacityMode === 'expansion'
+          ? (year >= hvCapExLeadTime ? hvCapExOpCost : hvCapExOpCost * 0.3)
+          : 0;
+        const incrementalCashFlow = totalMargin - baseline.margin - bpOpCost - capExCost;
+        biggerPanels.cashFlows.push(incrementalCashFlow);
+      }
+
+      if (state.hvCapacityMode === 'expansion') {
+        biggerPanels.cashFlows[0] -= hvCapExInvestment;
+      }
+
+      biggerPanels.irr = solveIRR(biggerPanels.cashFlows);
+      biggerPanels.npv = calculateNPV(biggerPanels.cashFlows, discountRate);
+
+      biggerPanels.cumulativeCashFlows = [biggerPanels.cashFlows[0]];
+      for (let year = 1; year < biggerPanels.cashFlows.length; year++) {
+        biggerPanels.cumulativeCashFlows.push(
+          biggerPanels.cumulativeCashFlows[year - 1] + biggerPanels.cashFlows[year]
+        );
+      }
+
+      biggerPanels.breakEvenYear = null;
+      for (let i = 0; i < biggerPanels.cumulativeCashFlows.length; i++) {
+        if (biggerPanels.cumulativeCashFlows[i] >= 0) {
+          biggerPanels.breakEvenYear = i;
+          break;
+        }
+      }
+
+      biggerPanels.hvCasesCaptured = Math.round(totalHVCasesBiggerPanels);
+      const finalPoolBP = biggerPanels.poolByYear[timeHorizon];
+      const potentialHVCasesBP = finalPoolBP * conversionRate + outsideReferrals;
+      const actualHVCasesBP = biggerPanels.hvCasesByYear[timeHorizon];
+      biggerPanels.hvCasesLostToLeakagePerYear = Math.round(potentialHVCasesBP - actualHVCasesBP);
+      const finalHVMarginBP = actualHVCasesBP * revenuePerHVCase * hvMarginPct;
+      const finalPCMarginBP = finalPoolBP * revenuePerPcPatient * pcMarginPct;
+      biggerPanels.annualMarginAtScale = finalHVMarginBP + finalPCMarginBP;
+
+      // === MORE DOCTORS STRATEGY ===
+      calculations.moreDoctors = {};
+      const moreDoctors = calculations.moreDoctors;
+      moreDoctors.poolByYear = [baseline.totalPool];
+      moreDoctors.isCapacityConstrained = false;
+      for (let year = 1; year <= timeHorizon; year++) {
+        const rampFraction = Math.min(year / mdRampUp, 1);
+        const newDocsThisYear = newDoctors * rampFraction;
+        const doctorsGrown = doctors + newDoctors * rampFraction;
+        const poolSize = doctorsGrown * panelSize;
+        moreDoctors.poolByYear.push(Math.min(poolSize, pcMarketCap));
+      }
+
+      moreDoctors.cashFlows = [-mdInvestment];
+      moreDoctors.hvCasesByYear = [baseline.totalHVCases];
+      moreDoctors.hvRevByYear = [baseline.totalHVCases * revenuePerHVCase];
+      moreDoctors.pcVolByYear = [baseline.totalPool];
+      moreDoctors.pcRevByYear = [baseline.totalPool * revenuePerPcPatient];
+      moreDoctors.intRefByYear = [baseline.actualHVCasesFromPool];
+      moreDoctors.extRefByYear = [baseline.actualHVCasesFromExternal];
+      let totalHVCasesMoreDoctors = 0;
+
+      for (let year = 1; year <= timeHorizon; year++) {
+        const poolYearForHVCases = Math.max(0, year - timeToConversion);
+        const effectivePool = moreDoctors.poolByYear[poolYearForHVCases];
+
+        const effectiveHvCapacity = state.hvCapacityMode === 'expansion' && year >= hvCapExLeadTime
+          ? hvCapacity + hvCapExNewCapacity
+          : (state.hvCapacityMode === 'none' ? Infinity : hvCapacity);
+
+        let hvCasesFromPool =
+          effectivePool * conversionRate * (1 - pcLeakageRate) * specialistCompletionRate;
+        let hvCasesFromExternal =
+          outsideReferrals * (1 - externalLeakageRate) * specialistCompletionRate;
+        let hvCasesThisYear = hvCasesFromPool + hvCasesFromExternal;
+
+        if (hvCasesThisYear > effectiveHvCapacity) {
+          const ratio = effectiveHvCapacity / hvCasesThisYear;
+          hvCasesFromPool *= ratio;
+          hvCasesFromExternal *= ratio;
+          hvCasesThisYear = effectiveHvCapacity;
+          moreDoctors.isCapacityConstrained = true;
+        }
+
+        moreDoctors.hvCasesByYear.push(hvCasesThisYear);
+        moreDoctors.hvRevByYear.push(hvCasesThisYear * revenuePerHVCase);
+        moreDoctors.pcVolByYear.push(moreDoctors.poolByYear[year]);
+        moreDoctors.pcRevByYear.push(moreDoctors.poolByYear[year] * revenuePerPcPatient);
+        moreDoctors.intRefByYear.push(hvCasesFromPool);
+        moreDoctors.extRefByYear.push(hvCasesFromExternal);
+        totalHVCasesMoreDoctors += hvCasesThisYear;
+
+        const hvMargin = hvCasesThisYear * revenuePerHVCase * hvMarginPct;
+        const pcMargin = moreDoctors.poolByYear[year] * revenuePerPcPatient * pcMarginPct;
+        const totalMargin = hvMargin + pcMargin;
+
+        const capExCost = state.hvCapacityMode === 'expansion'
+          ? (year >= hvCapExLeadTime ? hvCapExOpCost : hvCapExOpCost * 0.3)
+          : 0;
+        const incrementalCashFlow = totalMargin - baseline.margin - mdOpCost - capExCost;
+        moreDoctors.cashFlows.push(incrementalCashFlow);
+      }
+
+      if (state.hvCapacityMode === 'expansion') {
+        moreDoctors.cashFlows[0] -= hvCapExInvestment;
+      }
+
+      moreDoctors.irr = solveIRR(moreDoctors.cashFlows);
+      moreDoctors.npv = calculateNPV(moreDoctors.cashFlows, discountRate);
+
+      moreDoctors.cumulativeCashFlows = [moreDoctors.cashFlows[0]];
+      for (let year = 1; year < moreDoctors.cashFlows.length; year++) {
+        moreDoctors.cumulativeCashFlows.push(
+          moreDoctors.cumulativeCashFlows[year - 1] + moreDoctors.cashFlows[year]
+        );
+      }
+
+      moreDoctors.breakEvenYear = null;
+      for (let i = 0; i < moreDoctors.cumulativeCashFlows.length; i++) {
+        if (moreDoctors.cumulativeCashFlows[i] >= 0) {
+          moreDoctors.breakEvenYear = i;
+          break;
+        }
+      }
+
+      moreDoctors.hvCasesCaptured = Math.round(totalHVCasesMoreDoctors);
+      const finalPoolMD = moreDoctors.poolByYear[timeHorizon];
+      const potentialHVCasesMD = finalPoolMD * conversionRate + outsideReferrals;
+      const actualHVCasesMD = moreDoctors.hvCasesByYear[timeHorizon];
+      moreDoctors.hvCasesLostToLeakagePerYear = Math.round(potentialHVCasesMD - actualHVCasesMD);
+      const finalHVMarginMD = actualHVCasesMD * revenuePerHVCase * hvMarginPct;
+      const finalPCMarginMD = finalPoolMD * revenuePerPcPatient * pcMarginPct;
+      moreDoctors.annualMarginAtScale = finalHVMarginMD + finalPCMarginMD;
+
+      // === BLENDED STRATEGY ===
+      calculations.blended = {};
+      const blended = calculations.blended;
+      const hvPortionBudget = blendedTotalInvestment * blendedHvPct;
+      const pcPortionBudget = blendedTotalInvestment * (1 - blendedHvPct);
+
+      const hvBudgetRatio = Math.min(hvPortionBudget / Math.max(hvInvestment, 1), 1.0);
+      blended.pcLeakageReduced = pcLeakageRate * (1 - pcLeakageReduction * hvBudgetRatio);
+      blended.extLeakageReduced =
+        externalLeakageRate * (1 - extLeakageReduction * hvBudgetRatio);
+      blended.actualHVCasesFromPool =
+        baseline.potentialHVCasesFromPool * (1 - blended.pcLeakageReduced) * specialistCompletionRate;
+      blended.actualHVCasesFromExternal =
+        outsideReferrals * (1 - blended.extLeakageReduced) * specialistCompletionRate;
+
+      const pcBudgetRatio = Math.min(pcPortionBudget / Math.max(bpInvestment, 1), 1.0);
+      blended.targetPanelSize = panelSize + (targetPanelSize - panelSize) * pcBudgetRatio;
+      blended.poolByYear = [baseline.totalPool];
+      blended.isCapacityConstrained = false;
+
+      // Realistic growth model using max annual growth rate
+      const targetPoolBlended = doctors * blended.targetPanelSize;
+      for (let year = 1; year <= timeHorizon; year++) {
+        const prevPool = blended.poolByYear[year - 1];
+        const maxGrowth = prevPool * pcMaxAnnualGrowth;
+        const desiredPool = prevPool + maxGrowth;
+        const poolBeforeAttrition = Math.min(desiredPool, targetPoolBlended);
+        blended.poolByYear.push(Math.min(poolBeforeAttrition, pcMarketCap));
+      }
+
+      blended.cashFlows = [-blendedTotalInvestment];
+      blended.hvCasesByYear = [baseline.totalHVCases];
+      blended.hvRevByYear = [baseline.totalHVCases * revenuePerHVCase];
+      blended.pcVolByYear = [baseline.totalPool];
+      blended.pcRevByYear = [baseline.totalPool * revenuePerPcPatient];
+      blended.intRefByYear = [baseline.actualHVCasesFromPool];
+      blended.extRefByYear = [baseline.actualHVCasesFromExternal];
+      let totalHVCasesBlended = 0;
+      const hvOpCostScaled = hvOpCost * Math.min(hvBudgetRatio, 1.0);
+      const bpOpCostScaled = bpOpCost * Math.min(pcBudgetRatio, 1.0);
+
+      for (let year = 1; year <= timeHorizon; year++) {
+        const poolYearForHVCases = Math.max(0, year - timeToConversion);
+        const effectivePool = blended.poolByYear[poolYearForHVCases];
+
+        const effectiveHvCapacity = state.hvCapacityMode === 'expansion' && year >= hvCapExLeadTime
+          ? hvCapacity + hvCapExNewCapacity
+          : (state.hvCapacityMode === 'none' ? Infinity : hvCapacity);
+
+        // Apply same ramp-up as HV Cases strategy to the blended HV portion
+        const blendedRampFraction = Math.min(year / hvRampUp, 1);
+        const blendedPcLeakage = pcLeakageRate * (1 - pcLeakageReduction * hvBudgetRatio * blendedRampFraction);
+        const blendedExtLeakage = externalLeakageRate * (1 - extLeakageReduction * hvBudgetRatio * blendedRampFraction);
+
+        let hvCasesFromPool =
+          effectivePool * conversionRate * (1 - blendedPcLeakage) * specialistCompletionRate;
+        let hvCasesFromExternal =
+          outsideReferrals * (1 - blendedExtLeakage) * specialistCompletionRate;
+        let hvCasesThisYear = hvCasesFromPool + hvCasesFromExternal;
+
+        if (hvCasesThisYear > effectiveHvCapacity) {
+          const ratio = effectiveHvCapacity / hvCasesThisYear;
+          hvCasesFromPool *= ratio;
+          hvCasesFromExternal *= ratio;
+          hvCasesThisYear = effectiveHvCapacity;
+          blended.isCapacityConstrained = true;
+        }
+
+        blended.hvCasesByYear.push(hvCasesThisYear);
+        blended.hvRevByYear.push(hvCasesThisYear * revenuePerHVCase);
+        blended.pcVolByYear.push(blended.poolByYear[year]);
+        blended.pcRevByYear.push(blended.poolByYear[year] * revenuePerPcPatient);
+        blended.intRefByYear.push(hvCasesFromPool);
+        blended.extRefByYear.push(hvCasesFromExternal);
+        totalHVCasesBlended += hvCasesThisYear;
+
+        const hvMargin = hvCasesThisYear * revenuePerHVCase * hvMarginPct;
+        const pcMargin = blended.poolByYear[year] * revenuePerPcPatient * pcMarginPct;
+        const totalMargin = hvMargin + pcMargin;
+
+        const capExCost = state.hvCapacityMode === 'expansion'
+          ? (year >= hvCapExLeadTime ? hvCapExOpCost : hvCapExOpCost * 0.3)
+          : 0;
+        const incrementalCashFlow = totalMargin - baseline.margin - hvOpCostScaled - bpOpCostScaled - capExCost;
+        blended.cashFlows.push(incrementalCashFlow);
+      }
+
+      if (state.hvCapacityMode === 'expansion') {
+        blended.cashFlows[0] -= hvCapExInvestment;
+      }
+
+      blended.irr = solveIRR(blended.cashFlows);
+      blended.npv = calculateNPV(blended.cashFlows, discountRate);
+
+      blended.cumulativeCashFlows = [blended.cashFlows[0]];
+      for (let year = 1; year < blended.cashFlows.length; year++) {
+        blended.cumulativeCashFlows.push(
+          blended.cumulativeCashFlows[year - 1] + blended.cashFlows[year]
+        );
+      }
+
+      blended.breakEvenYear = null;
+      for (let i = 0; i < blended.cumulativeCashFlows.length; i++) {
+        if (blended.cumulativeCashFlows[i] >= 0) {
+          blended.breakEvenYear = i;
+          break;
+        }
+      }
+
+      blended.hvCasesCaptured = Math.round(totalHVCasesBlended);
+      const finalPoolBlended = blended.poolByYear[timeHorizon];
+      const potentialHVCasesBlended = finalPoolBlended * conversionRate + outsideReferrals;
+      const actualHVCasesBlended = blended.hvCasesByYear[timeHorizon];
+      blended.hvCasesLostToLeakagePerYear = Math.round(
+        potentialHVCasesBlended - actualHVCasesBlended
+      );
+      const finalHVMarginBlended = actualHVCasesBlended * revenuePerHVCase * hvMarginPct;
+      const finalPCMarginBlended = finalPoolBlended * revenuePerPcPatient * pcMarginPct;
+      blended.annualMarginAtScale = finalHVMarginBlended + finalPCMarginBlended;
+
+      state.calculations = calculations;
+      render();
+    }
+
+    // ============================================================================
+    // RENDER FUNCTION
+    // ============================================================================
+    function render() {
+      const root = document.getElementById('root');
+      const calc = state.calculations;
+
+      // Build strategy cards HTML
+      const strategyCards = [
+        {
+          name: 'High-Value Cases',
+          color: '#003366',
+          data: calc.hvCases,
+        },
+        {
+          name: 'Bigger PC Panels',
+          color: '#20b2aa',
+          data: calc.biggerPanels,
+        },
+        {
+          name: 'Buy PC Practices',
+          color: '#2e7d32',
+          data: calc.moreDoctors,
+        },
+        {
+          name: 'Blended',
+          color: '#7b1fa2',
+          data: calc.blended,
+        },
+      ];
+
+      const strategyCardsHTML = strategyCards
+        .map(
+          (card) => `
+        <div class="strategy-card" style="border-left-color: ${card.color};">
+          <h2 class="strategy-title" style="color: ${card.color};">${card.name}</h2>
+          <div class="metric">
+            <div class="metric-label">IRR</div>
+            <div class="metric-value">
+              ${card.data.irr ? (card.data.irr * 100).toFixed(1) + '%' : 'N/A'}
+            </div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">NPV</div>
+            <div class="metric-value">$${(card.data.npv / 1e6).toFixed(1)}M</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Breakeven Year</div>
+            <div class="metric-value">
+              ${card.data.breakEvenYear !== null ? 'Year ' + card.data.breakEvenYear : 'Never'}
+            </div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">HV Cases Captured (7yr)</div>
+            <div class="metric-value">${card.data.hvCasesCaptured.toLocaleString()}</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">HV Cases Lost (per year, at full scale)</div>
+            <div class="metric-value leakage-warning">
+              ${card.data.hvCasesLostToLeakagePerYear.toLocaleString()}
+            </div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Annual Margin at Scale</div>
+            <div class="metric-value">$${(card.data.annualMarginAtScale / 1e6).toFixed(1)}M</div>
+          </div>
+          ${card.data.isCapacityConstrained ? '<div class="capacity-warning">High value capacity constrained</div>' : ''}
+        </div>
+      `
+        )
+        .join('');
+
+      // Verdict
+      const hvIRR = calc.hvCases.irr || 0;
+      const bpIRR = calc.biggerPanels.irr || 0;
+      const mdIRR = calc.moreDoctors.irr || 0;
+      const blendedIRR = calc.blended.irr || 0;
+
+      const irrs = [
+        { name: 'HV Cases Focus', irr: hvIRR },
+        { name: 'Bigger PC Panels Focus', irr: bpIRR },
+        { name: 'Buy PC Practices Focus', irr: mdIRR },
+        { name: 'Blended', irr: blendedIRR },
+      ];
+
+      irrs.sort((a, b) => b.irr - a.irr);
+
+      let mainVerdictText = '';
+      const difference = Math.abs((irrs[0].irr - irrs[1].irr) * 100).toFixed(1);
+      if (Math.abs(irrs[0].irr - irrs[1].irr) < 0.01) {
+        mainVerdictText = `${irrs[0].name} and ${irrs[1].name} are comparable on IRR.`;
+      } else {
+        mainVerdictText = `${irrs[0].name} delivers ${difference}% higher IRR than ${irrs[1].name}.`;
+      }
+
+      const blendedNote =
+        blendedIRR >= irrs[0].irr - 0.02
+          ? ' Blended offers comparable returns with diversification benefits.'
+          : '';
+
+      const verdict = mainVerdictText + blendedNote;
+
+      root.innerHTML = `
+        <div class="container">
+          <div class="header">
+            <h1>Health System Investment Simulation</h1>
+            <p>
+              Compare four strategies: High-Value Cases, Bigger PC Panels, Buy Primary Care Practices, and Blended. Enable HV Capacity Expansion to add expansion capacity constraints to all strategies. Adjust sliders to see how IRR, NPV, and breakeven shift in real-time.
+            </p>
+          </div>
+
+          <h2 style="font-size: 18px; color: #003366; margin-bottom: 15px;">Investment Focus</h2>
+          <div class="dashboard-container">
+            ${strategyCardsHTML}
+          </div>
+
+          <div class="verdict-box">${verdict}</div>
+
+          <div class="controls-container">
+            ${renderSections()}
+          </div>
+
+          <div class="charts-container">
+            <div class="chart-box">
+              <h3 class="chart-title">Cumulative Cash Flow (NPV) by Strategy</h3>
+              <canvas id="cumulativeCashFlowCanvas" class="chart-canvas"></canvas>
+            </div>
+            <div class="chart-box">
+              <h3 class="chart-title">Total Primary Care Population Over Time</h3>
+              <canvas id="poolSizeCanvas" class="chart-canvas"></canvas>
+            </div>
+            <div class="chart-box">
+              <h3 class="chart-title">Internal Referral Volume (from PC Pool) per Year</h3>
+              <canvas id="intRefCanvas" class="chart-canvas"></canvas>
+            </div>
+            <div class="chart-box">
+              <h3 class="chart-title">HV Cases Generated per Year</h3>
+              <canvas id="hvCasesCanvas" class="chart-canvas"></canvas>
+            </div>
+          </div>
+
+          <div class="revenue-tables">
+            <h2 style="font-size: 18px; color: #003366; margin-bottom: 15px;">Volume & Revenue Breakdown by Year</h2>
+            ${renderRevenueTable('High-Value Cases', '#003366', calc.hvCases)}
+            ${renderRevenueTable('Bigger PC Panels', '#20b2aa', calc.biggerPanels)}
+            ${renderRevenueTable('Buy PC Practices', '#2e7d32', calc.moreDoctors)}
+            ${renderRevenueTable('Blended', '#7b1fa2', calc.blended)}
+          </div>
+        </div>
+      `;
+
+      // Attach event listeners for sliders
+      attachSliderListeners();
+
+      // Initialize charts
+      updateCharts();
+    }
+
+    // ============================================================================
+    // RENDER REVENUE TABLE
+    // ============================================================================
+    function renderRevenueTable(name, color, data) {
+      const { timeHorizon } = state;
+      const fmt = (v) => '$' + (v / 1e6).toFixed(1) + 'M';
+      const fmtVol = (v) => Math.round(v).toLocaleString();
+
+      let yearHeaders = '';
+      for (let y = 0; y <= timeHorizon; y++) {
+        yearHeaders += `<th>Year ${y}</th>`;
+      }
+
+      const rows = [
+        { label: 'HV Cases (volume)', values: data.hvCasesByYear, format: fmtVol },
+        { label: 'HV Revenue', values: data.hvRevByYear, format: fmt },
+        { label: 'PC Patients (volume)', values: data.pcVolByYear, format: fmtVol },
+        { label: 'PC Revenue', values: data.pcRevByYear, format: fmt },
+      ];
+
+      // Add a total revenue row
+      const totalRevRow = { label: 'Total Revenue', values: [], format: fmt };
+      for (let y = 0; y <= timeHorizon; y++) {
+        totalRevRow.values.push((data.hvRevByYear[y] || 0) + (data.pcRevByYear[y] || 0));
+      }
+      rows.push(totalRevRow);
+
+      let rowsHTML = '';
+      for (const row of rows) {
+        let cells = `<td>${row.label}</td>`;
+        for (let y = 0; y <= timeHorizon; y++) {
+          cells += `<td>${row.format(row.values[y] || 0)}</td>`;
+        }
+        rowsHTML += `<tr>${cells}</tr>`;
+      }
+
+      return `
+        <div class="revenue-table-container">
+          <div class="revenue-table-title" style="border-left-color: ${color};">${name}</div>
+          <table class="revenue-table">
+            <thead><tr><th>Metric</th>${yearHeaders}</tr></thead>
+            <tbody>${rowsHTML}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // ============================================================================
+    // RENDER SECTIONS
+    // ============================================================================
+    function renderSections() {
+      const sections = [
+        {
+          id: 'poolConversion',
+          title: 'Patient Pool & Conversion (Shared)',
+          sliders: [
+            {
+              label: 'Number of Primary Care Doctors',
+              key: 'doctors',
+              min: 50,
+              max: 1000,
+              step: 10,
+              color: '#003366',
+            },
+            {
+              label: 'Baseline Panel Size per Doctor',
+              key: 'panelSize',
+              min: 500,
+              max: 10000,
+              step: 100,
+              color: '#003366',
+              helper: '(fixed for HV Cases & Buy PC Practices, starting point for Bigger PC Panels)',
+            },
+            {
+              label: 'Conversion Rate (Pool -> HV Cases)',
+              key: 'conversionRate',
+              min: 0.005,
+              max: 0.1,
+              step: 0.005,
+              color: '#003366',
+              format: (v) => (v * 100).toFixed(2) + '%',
+            },
+            {
+              label: 'Time to Conversion (years)',
+              key: 'timeToConversion',
+              min: 0.5,
+              max: 5,
+              step: 0.5,
+              color: '#003366',
+            },
+            {
+              label: 'Outside Referral Inflow (annual)',
+              key: 'outsideReferrals',
+              min: 0,
+              max: 15000,
+              step: 100,
+              color: '#003366',
+            },
+            {
+              label: 'Primary Care Market Cap (total addressable patients)',
+              key: 'pcMarketCap',
+              min: 100000,
+              max: 5000000,
+              step: 50000,
+              color: '#003366',
+              format: (v) => (v / 1e6).toFixed(2) + 'M',
+            },
+          ],
+        },
+        {
+          id: 'leakage',
+          title: 'Referral Leakage (Shared)',
+          sliders: [
+            {
+              label: 'Primary Care Referral Leakage Rate',
+              key: 'pcLeakageRate',
+              min: 0,
+              max: 0.7,
+              step: 0.02,
+              color: '#003366',
+              format: (v) => (v * 100).toFixed(0) + '%',
+            },
+            {
+              label: 'External Referral Leakage Rate',
+              key: 'externalLeakageRate',
+              min: 0,
+              max: 0.6,
+              step: 0.02,
+              color: '#003366',
+              format: (v) => (v * 100).toFixed(0) + '%',
+            },
+            {
+              label: 'Specialist Visit Completion Rate',
+              key: 'specialistCompletionRate',
+              min: 0.5,
+              max: 1,
+              step: 0.02,
+              color: '#003366',
+              format: (v) => (v * 100).toFixed(0) + '%',
+            },
+          ],
+        },
+        {
+          id: 'revenue',
+          title: 'Revenue & Margins (Shared)',
+          sliders: [
+            {
+              label: 'Revenue per HV Case',
+              key: 'revenuePerHVCase',
+              min: 5000,
+              max: 100000,
+              step: 5000,
+              color: '#003366',
+              format: (v) => '$' + (v / 1000).toFixed(0) + 'k',
+            },
+            {
+              label: 'HV Case Contribution Margin %',
+              key: 'hvMarginPct',
+              min: 0.1,
+              max: 0.8,
+              step: 0.05,
+              color: '#003366',
+              format: (v) => (v * 100).toFixed(0) + '%',
+            },
+            {
+              label: 'Revenue per Primary Care Patient (annual)',
+              key: 'revenuePerPcPatient',
+              min: -500,
+              max: 2000,
+              step: 50,
+              color: '#003366',
+              format: (v) => '$' + v,
+            },
+            {
+              label: 'Primary Care Contribution Margin %',
+              key: 'pcMarginPct',
+              min: -0.5,
+              max: 0.5,
+              step: 0.05,
+              color: '#003366',
+              format: (v) => (v * 100).toFixed(0) + '%',
+            },
+          ],
+        },
+      ];
+
+      const twoColumnHTML = `
+        <div class="two-column-container">
+          <div class="strategy-column">
+            <div class="strategy-column-header" style="border-left-color: #003366;">
+              Strategy: High-Value Cases
+            </div>
+            ${renderSliders([
+              {
+                label: 'Investment (upfront)',
+                key: 'hvInvestment',
+                min: 0,
+                max: 50000000,
+                step: 500000,
+                color: '#003366',
+                format: (v) => '$' + (v / 1e6).toFixed(1) + 'M',
+              },
+              {
+                label: 'PC Leakage Reduction',
+                key: 'pcLeakageReduction',
+                min: 0,
+                max: 0.9,
+                step: 0.05,
+                color: '#003366',
+                format: (v) => (v * 100).toFixed(0) + '%',
+              },
+              {
+                label: 'External Leakage Reduction',
+                key: 'extLeakageReduction',
+                min: 0,
+                max: 0.9,
+                step: 0.05,
+                color: '#003366',
+                format: (v) => (v * 100).toFixed(0) + '%',
+              },
+              {
+                label: 'Annual Operating Cost',
+                key: 'hvOpCost',
+                min: 0,
+                max: 20000000,
+                step: 500000,
+                color: '#003366',
+                format: (v) => '$' + (v / 1e6).toFixed(1) + 'M',
+              },
+              {
+                label: 'Ramp-up Period (years to full leakage reduction)',
+                key: 'hvRampUp',
+                min: 0.5,
+                max: 5,
+                step: 0.5,
+                color: '#003366',
+              },
+            ])}
+          </div>
+
+          <div class="strategy-column">
+            <div class="strategy-column-header" style="border-left-color: #20b2aa;">
+              Strategy: Primary Care Pool
+            </div>
+
+            <div class="sub-strategy-section">
+              <div class="sub-strategy-header">Bigger PC Panels</div>
+              ${renderSliders([
+                {
+                  label: 'Target Panel Size',
+                  key: 'targetPanelSize',
+                  min: 1000,
+                  max: 10000,
+                  step: 100,
+                  color: '#20b2aa',
+                },
+                {
+                  label: 'Investment (upfront)',
+                  key: 'bpInvestment',
+                  min: 0,
+                  max: 100000000,
+                  step: 500000,
+                  color: '#20b2aa',
+                  format: (v) => '$' + (v / 1e6).toFixed(1) + 'M',
+                },
+                {
+                  label: 'Annual Operating Cost',
+                  key: 'bpOpCost',
+                  min: 0,
+                  max: 30000000,
+                  step: 500000,
+                  color: '#20b2aa',
+                  format: (v) => '$' + (v / 1e6).toFixed(1) + 'M',
+                },
+                {
+                  label: 'Max Annual Panel Growth Rate',
+                  key: 'pcMaxAnnualGrowth',
+                  min: 0.05,
+                  max: 0.5,
+                  step: 0.05,
+                  color: '#20b2aa',
+                  format: (v) => (v * 100).toFixed(0) + '%',
+                },
+              ])}
+            </div>
+
+            <div class="sub-strategy-divider"></div>
+
+            <div class="sub-strategy-section">
+              <div class="sub-strategy-header">Buy Primary Care Practices</div>
+              ${renderSliders([
+                {
+                  label: 'New Primary Care Doctors',
+                  key: 'newDoctors',
+                  min: 0,
+                  max: 1000,
+                  step: 10,
+                  color: '#2e7d32',
+                },
+                {
+                  label: 'Investment (upfront)',
+                  key: 'mdInvestment',
+                  min: 0,
+                  max: 200000000,
+                  step: 500000,
+                  color: '#2e7d32',
+                  format: (v) => '$' + (v / 1e6).toFixed(1) + 'M',
+                },
+                {
+                  label: 'Annual Operating Cost',
+                  key: 'mdOpCost',
+                  min: 0,
+                  max: 50000000,
+                  step: 500000,
+                  color: '#2e7d32',
+                  format: (v) => '$' + (v / 1e6).toFixed(1) + 'M',
+                },
+                {
+                  label: 'Ramp-up Period (years)',
+                  key: 'mdRampUp',
+                  min: 1,
+                  max: 5,
+                  step: 0.5,
+                  color: '#2e7d32',
+                },
+              ])}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const blendedSection = `
+        <div class="section">
+          <div class="section-header" onclick="toggleSection('blended')">
+            <h3 class="section-title">Blended Strategy</h3>
+            <span class="toggle-icon">${state.expandedSections.blended ? '−' : '+'}</span>
+          </div>
+          <div class="section-content ${state.expandedSections.blended ? 'open' : ''}">
+            ${renderSliders([
+              {
+                label: 'Total Investment Budget',
+                key: 'blendedTotalInvestment',
+                min: 0,
+                max: 50000000,
+                step: 500000,
+                color: '#7b1fa2',
+                format: (v) => '$' + (v / 1e6).toFixed(1) + 'M',
+              },
+              {
+                label: 'Allocation to HV Cases',
+                key: 'blendedHvPct',
+                min: 0,
+                max: 1,
+                step: 0.05,
+                color: '#7b1fa2',
+                format: (v) => (v * 100).toFixed(0) + '%',
+              },
+            ])}
+            <div class="allocation-summary">
+              $${((state.blendedTotalInvestment * state.blendedHvPct) / 1e6).toFixed(1)}M to HV Cases /
+              $${((state.blendedTotalInvestment * (1 - state.blendedHvPct)) / 1e6).toFixed(1)}M to Primary Care Pool
+            </div>
+          </div>
+        </div>
+      `;
+
+      const modeDescriptions = {
+        none: 'No capacity ceiling — all generated HV cases are captured regardless of volume.',
+        constrained: 'HV cases capped at current OR/infusion/inpatient capacity.',
+        expansion: 'Build new capacity (ASC/hospital wing) that comes online after lead time. Costs apply to all strategies.',
+      };
+
+      const hvCapacitySection = `
+        <div class="capacity-section">
+          <div class="section-header" onclick="toggleSection('hvCapacity')">
+            <h3 class="section-title">HV Case Capacity (Shared)</h3>
+            <span class="toggle-icon">${state.expandedSections.hvCapacity ? '−' : '+'}</span>
+          </div>
+          <div class="section-content ${state.expandedSections.hvCapacity ? 'open' : ''}">
+            <div class="capacity-mode-toggle">
+              <div class="capacity-mode-btn ${state.hvCapacityMode === 'none' ? 'active' : ''}" onclick="setCapacityMode('none')">No Constraint</div>
+              <div class="capacity-mode-btn ${state.hvCapacityMode === 'constrained' ? 'active' : ''}" onclick="setCapacityMode('constrained')">Constrained</div>
+              <div class="capacity-mode-btn ${state.hvCapacityMode === 'expansion' ? 'active' : ''}" onclick="setCapacityMode('expansion')">Capacity Expansion</div>
+            </div>
+            <div class="capacity-mode-desc">${modeDescriptions[state.hvCapacityMode]}</div>
+            ${state.hvCapacityMode !== 'none' ? renderSliders([
+              {
+                label: 'Current HV Case Capacity (max per year)',
+                key: 'hvCapacity',
+                min: 1000,
+                max: 20000,
+                step: 500,
+                color: '#ff9800',
+              },
+            ]) : ''}
+            ${state.hvCapacityMode === 'expansion' ? renderSliders([
+              {
+                label: 'Capital Investment (construction/equipment)',
+                key: 'hvCapExInvestment',
+                min: 10000000,
+                max: 500000000,
+                step: 5000000,
+                color: '#ff9800',
+                format: (v) => '$' + (v / 1e6).toFixed(0) + 'M',
+              },
+              {
+                label: 'Annual Operating Cost (once open)',
+                key: 'hvCapExOpCost',
+                min: 1000000,
+                max: 50000000,
+                step: 1000000,
+                color: '#ff9800',
+                format: (v) => '$' + (v / 1e6).toFixed(0) + 'M',
+              },
+              {
+                label: 'Lead Time to Open (years)',
+                key: 'hvCapExLeadTime',
+                min: 2,
+                max: 8,
+                step: 1,
+                color: '#ff9800',
+              },
+              {
+                label: 'Additional HV Case Capacity (per year)',
+                key: 'hvCapExNewCapacity',
+                min: 500,
+                max: 10000,
+                step: 500,
+                color: '#ff9800',
+              },
+            ]) : ''}
+          </div>
+        </div>
+      `;
+
+      const generalSection = `
+        <div class="section">
+          <div class="section-header" onclick="toggleSection('general')">
+            <h3 class="section-title">General</h3>
+            <span class="toggle-icon">${state.expandedSections.general ? '−' : '+'}</span>
+          </div>
+          <div class="section-content ${state.expandedSections.general ? 'open' : ''}">
+            ${renderSliders([
+              {
+                label: 'Time Horizon (years)',
+                key: 'timeHorizon',
+                min: 1,
+                max: 10,
+                step: 1,
+                color: '#003366',
+              },
+              {
+                label: 'Discount Rate',
+                key: 'discountRate',
+                min: 0.01,
+                max: 0.2,
+                step: 0.01,
+                color: '#003366',
+                format: (v) => (v * 100).toFixed(1) + '%',
+              },
+            ])}
+          </div>
+        </div>
+      `;
+
+      const sectionsHTML = sections
+        .map(
+          (section) => `
+        <div class="section">
+          <div class="section-header" onclick="toggleSection('${section.id}')">
+            <h3 class="section-title">${section.title}</h3>
+            <span class="toggle-icon">${state.expandedSections[section.id] ? '−' : '+'}</span>
+          </div>
+          <div class="section-content ${state.expandedSections[section.id] ? 'open' : ''}">
+            ${renderSliders(section.sliders)}
+          </div>
+        </div>
+      `
+        )
+        .join('');
+
+      return sectionsHTML + hvCapacitySection + twoColumnHTML + blendedSection + generalSection;
+    }
+
+    function renderSliders(sliders) {
+      return sliders
+        .map((slider) => {
+          const value = state[slider.key];
+          const displayValue = slider.format ? slider.format(value) : value;
+          const helper = slider.helper ? `<p class="helper-text">${slider.helper}</p>` : '';
+          return `
+        <div class="slider-container">
+          <label class="slider-label">
+            ${slider.label}
+            <span class="slider-value" style="color: ${slider.color};">${displayValue}</span>
+          </label>
+          ${helper}
+          <input
+            type="range"
+            class="slider-input"
+            data-key="${slider.key}"
+            min="${slider.min}"
+            max="${slider.max}"
+            step="${slider.step}"
+            value="${value}"
+          />
+        </div>
+      `;
+        })
+        .join('');
+    }
+
+    // ============================================================================
+    // ATTACH SLIDER LISTENERS
+    // ============================================================================
+    function attachSliderListeners() {
+      const sliders = document.querySelectorAll('.slider-input');
+      sliders.forEach((slider) => {
+        slider.addEventListener('input', (e) => {
+          const key = e.target.dataset.key;
+          const value = parseFloat(e.target.value);
+          state[key] = value;
+          recalculate();
+        });
+      });
+
+    }
+
+    // ============================================================================
+    // TOGGLE SECTION
+    // ============================================================================
+    function toggleSection(sectionId) {
+      state.expandedSections[sectionId] = !state.expandedSections[sectionId];
+      render();
+    }
+
+    function setCapacityMode(mode) {
+      state.hvCapacityMode = mode;
+      recalculate();
+    }
+
+    // ============================================================================
+    // UPDATE CHARTS
+    // ============================================================================
+    function updateCharts() {
+      const calc = state.calculations;
+      const { timeHorizon } = state;
+
+      // Cumulative Cash Flow Chart
+      const cumulativeCashFlowCtx = document.getElementById('cumulativeCashFlowCanvas');
+      if (cumulativeCashFlowCtx) {
+        const cumulativeData = [];
+        const years = [];
+        for (let year = 0; year <= timeHorizon; year++) {
+          years.push(year);
+          cumulativeData.push({
+            year,
+            hvCases: calc.hvCases.cumulativeCashFlows[year] / 1e6,
+            biggerPanels: calc.biggerPanels.cumulativeCashFlows[year] / 1e6,
+            moreDoctors: calc.moreDoctors.cumulativeCashFlows[year] / 1e6,
+            blended: calc.blended.cumulativeCashFlows[year] / 1e6,
+          });
+        }
+
+        if (state.cumulativeCashFlowChart) {
+          state.cumulativeCashFlowChart.destroy();
+        }
+
+        state.cumulativeCashFlowChart = new Chart(cumulativeCashFlowCtx, {
+          type: 'line',
+          data: {
+            labels: years,
+            datasets: [
+              {
+                label: 'High-Value Cases',
+                data: cumulativeData.map((d) => d.hvCases),
+                borderColor: '#003366',
+                backgroundColor: 'rgba(0, 51, 102, 0.1)',
+                tension: 0.3,
+                borderWidth: 2,
+                fill: false,
+              },
+              {
+                label: 'Bigger PC Panels',
+                data: cumulativeData.map((d) => d.biggerPanels),
+                borderColor: '#20b2aa',
+                backgroundColor: 'rgba(32, 178, 170, 0.1)',
+                tension: 0.3,
+                borderWidth: 2,
+                fill: false,
+              },
+              {
+                label: 'Buy PC Practices',
+                data: cumulativeData.map((d) => d.moreDoctors),
+                borderColor: '#2e7d32',
+                backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                tension: 0.3,
+                borderWidth: 2,
+                fill: false,
+              },
+              {
+                label: 'Blended',
+                data: cumulativeData.map((d) => d.blended),
+                borderColor: '#7b1fa2',
+                backgroundColor: 'rgba(123, 31, 162, 0.1)',
+                tension: 0.3,
+                borderWidth: 2,
+                fill: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+              legend: {
+                display: true,
+                position: 'top',
+              },
+            },
+            scales: {
+              y: {
+                title: {
+                  display: true,
+                  text: 'Cumulative Cash Flow ($M)',
+                },
+              },
+            },
+          },
+        });
+      }
+
+      // HV Cases Chart
+      const hvCasesCtx = document.getElementById('hvCasesCanvas');
+      if (hvCasesCtx) {
+        const hvCasesData = [];
+        const years = [];
+        for (let year = 1; year <= timeHorizon; year++) {
+          years.push(year);
+          const effectiveCap = state.hvCapacityMode === 'expansion' && year >= state.hvCapExLeadTime
+            ? state.hvCapacity + state.hvCapExNewCapacity
+            : (state.hvCapacityMode === 'none' ? null : state.hvCapacity);
+          hvCasesData.push({
+            year,
+            hvCases: Math.max(0, calc.hvCases.hvCasesByYear[year]),
+            biggerPanels: Math.max(0, calc.biggerPanels.hvCasesByYear[year]),
+            moreDoctors: Math.max(0, calc.moreDoctors.hvCasesByYear[year]),
+            blended: Math.max(0, calc.blended.hvCasesByYear[year]),
+            capacity: effectiveCap,
+          });
+        }
+
+        if (state.hvCasesChart) {
+          state.hvCasesChart.destroy();
+        }
+
+        state.hvCasesChart = new Chart(hvCasesCtx, {
+          type: 'line',
+          data: {
+            labels: years,
+            datasets: [
+              {
+                label: 'HV Cases Focus',
+                data: hvCasesData.map((d) => d.hvCases),
+                borderColor: '#003366',
+                backgroundColor: 'rgba(0, 51, 102, 0.1)',
+                tension: 0.3,
+                borderWidth: 2,
+                fill: false,
+              },
+              {
+                label: 'Bigger PC Panels',
+                data: hvCasesData.map((d) => d.biggerPanels),
+                borderColor: '#20b2aa',
+                backgroundColor: 'rgba(32, 178, 170, 0.1)',
+                tension: 0.3,
+                borderWidth: 2,
+                fill: false,
+              },
+              {
+                label: 'Buy PC Practices',
+                data: hvCasesData.map((d) => d.moreDoctors),
+                borderColor: '#2e7d32',
+                backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                tension: 0.3,
+                borderWidth: 2,
+                fill: false,
+              },
+              {
+                label: 'Blended',
+                data: hvCasesData.map((d) => d.blended),
+                borderColor: '#7b1fa2',
+                backgroundColor: 'rgba(123, 31, 162, 0.1)',
+                tension: 0.3,
+                borderWidth: 2,
+                fill: false,
+              },
+              {
+                label: 'HV Capacity',
+                data: hvCasesData.map((d) => d.capacity),
+                borderColor: '#ff9800',
+                borderDash: [8, 4],
+                borderWidth: 2,
+                pointRadius: 0,
+                tension: 0,
+                fill: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+              legend: {
+                display: true,
+                position: 'top',
+              },
+            },
+          },
+        });
+      }
+
+      // Pool Size Chart
+      const poolSizeCtx = document.getElementById('poolSizeCanvas');
+      if (poolSizeCtx) {
+        const poolData = [];
+        const years = [];
+        for (let year = 0; year <= timeHorizon; year++) {
+          years.push(year);
+          poolData.push({
+            year,
+            hvCases: calc.baseline.totalPool / 1e6,
+            biggerPanels: calc.biggerPanels.poolByYear[year] / 1e6,
+            moreDoctors: calc.moreDoctors.poolByYear[year] / 1e6,
+            blended: calc.blended.poolByYear[year] / 1e6,
+          });
+        }
+
+        if (state.poolSizeChart) {
+          state.poolSizeChart.destroy();
+        }
+
+        state.poolSizeChart = new Chart(poolSizeCtx, {
+          type: 'line',
+          data: {
+            labels: years,
+            datasets: [
+              {
+                label: 'High-Value Cases',
+                data: poolData.map((d) => d.hvCases),
+                borderColor: '#003366',
+                backgroundColor: 'rgba(0, 51, 102, 0.1)',
+                tension: 0.3,
+                borderWidth: 2,
+                fill: false,
+              },
+              {
+                label: 'Bigger PC Panels',
+                data: poolData.map((d) => d.biggerPanels),
+                borderColor: '#20b2aa',
+                backgroundColor: 'rgba(32, 178, 170, 0.1)',
+                tension: 0.3,
+                borderWidth: 2,
+                fill: false,
+              },
+              {
+                label: 'Buy PC Practices',
+                data: poolData.map((d) => d.moreDoctors),
+                borderColor: '#2e7d32',
+                backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                tension: 0.3,
+                borderWidth: 2,
+                fill: false,
+              },
+              {
+                label: 'Blended',
+                data: poolData.map((d) => d.blended),
+                borderColor: '#7b1fa2',
+                backgroundColor: 'rgba(123, 31, 162, 0.1)',
+                tension: 0.3,
+                borderWidth: 2,
+                fill: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+              legend: {
+                display: true,
+                position: 'top',
+              },
+            },
+            scales: {
+              y: {
+                title: {
+                  display: true,
+                  text: 'Total Primary Care Population',
+                },
+                ticks: {
+                  callback: function(value) {
+                    return value.toFixed(1) + 'M';
+                  }
+                }
+              },
+            },
+          },
+        });
+      }
+
+      // Internal Referral Volume Chart
+      const intRefCtx = document.getElementById('intRefCanvas');
+      if (intRefCtx) {
+        const years = [];
+        const intRefData = [];
+        for (let year = 0; year <= timeHorizon; year++) {
+          years.push(year);
+          intRefData.push({
+            hvCases: calc.hvCases.intRefByYear[year],
+            biggerPanels: calc.biggerPanels.intRefByYear[year],
+            moreDoctors: calc.moreDoctors.intRefByYear[year],
+            blended: calc.blended.intRefByYear[year],
+          });
+        }
+
+        if (state.intRefChart) {
+          state.intRefChart.destroy();
+        }
+
+        state.intRefChart = new Chart(intRefCtx, {
+          type: 'line',
+          data: {
+            labels: years,
+            datasets: [
+              {
+                label: 'HV Cases Focus',
+                data: intRefData.map((d) => d.hvCases),
+                borderColor: '#003366',
+                backgroundColor: 'rgba(0, 51, 102, 0.1)',
+                tension: 0.3,
+                borderWidth: 2,
+                fill: false,
+              },
+              {
+                label: 'Bigger PC Panels',
+                data: intRefData.map((d) => d.biggerPanels),
+                borderColor: '#20b2aa',
+                backgroundColor: 'rgba(32, 178, 170, 0.1)',
+                tension: 0.3,
+                borderWidth: 2,
+                fill: false,
+              },
+              {
+                label: 'Buy PC Practices',
+                data: intRefData.map((d) => d.moreDoctors),
+                borderColor: '#2e7d32',
+                backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                tension: 0.3,
+                borderWidth: 2,
+                fill: false,
+              },
+              {
+                label: 'Blended',
+                data: intRefData.map((d) => d.blended),
+                borderColor: '#7b1fa2',
+                backgroundColor: 'rgba(123, 31, 162, 0.1)',
+                tension: 0.3,
+                borderWidth: 2,
+                fill: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+              legend: {
+                display: true,
+                position: 'top',
+              },
+            },
+            scales: {
+              y: {
+                title: {
+                  display: true,
+                  text: 'Internal Referrals (from PC Pool)',
+                },
+                ticks: {
+                  callback: function(value) {
+                    return value.toLocaleString();
+                  }
+                }
+              },
+            },
+          },
+        });
+      }
+
+    }
+
+    // ============================================================================
+    // INITIALIZE APP
+    // ============================================================================
+    try {
+      recalculate();
+    } catch (error) {
+      const errorHtml = `<div class="error-message">INITIALIZATION ERROR: ${error.message}\n\n${error.stack}</div>`;
+      document.getElementById('root').innerHTML = errorHtml;
+    }
+  </script>
+</body>
+</html>
